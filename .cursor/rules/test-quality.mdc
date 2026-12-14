@@ -1,0 +1,40 @@
+---
+description: Non-negotiable test quality rules for test files
+globs: "**/*.{test,spec}.{ts,tsx,js,jsx,py,go}","**/tests/**/*","**/__tests__/**/*","**/test_*.py"
+alwaysApply: false
+---
+
+# Test quality
+
+## Interface
+
+- Test through public surface: route, event, exported function, rendered UI.
+- Do not assert on private helpers or source text.
+
+## Fakes
+
+- Never mock the unit under test.
+- Mock only: payment, maps, email/SMS, clock, randomness, network.
+- Fakes must support: `failNext(error)`, `delay(ms)`, `callCount`.
+- Instant-success-only mocks are forbidden for money and external IO.
+
+## Assertions
+
+- Assert outcomes that matter: DB state, balances/ledger, events, status **and** body shape, external call counts.
+- Status 200 alone is never enough.
+- Money in integer cents; exact amounts.
+- No `expect(true)`, no assertion-free tests, no snapshot-only tests.
+
+## Data and time
+
+- Prefer real DB (container or behavioural in-memory equivalent).
+- Realistic builders; no one-field toys.
+- No `sleep`; fake timers or awaited events.
+- Tests independent, order-free, parallel-safe; run shuffled in CI.
+
+## Names and failures
+
+- Name the rule: `rejects payment lower than the server total`.
+- Never delete/skip/weaken a failing test to go green.
+- Known bug → expected failure + ticket link; report it.
+- Every bug fix gets a regression test that fails on the old code.

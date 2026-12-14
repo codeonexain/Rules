@@ -1,0 +1,28 @@
+---
+description: Change is done only after mutation-proven tests and checks pass
+alwaysApply: true
+---
+
+# Definition of done
+
+A change is **not done** until all of the following are true:
+
+1. **Tests with code** — new/changed behaviour has tests in the same change.
+2. **Saw red first** — broke the key line (or ran against old behaviour); watched a test fail; then made it pass.
+3. **Risk checklist** — every applicable item in `risk-checklist.mdc` for the touched surface is covered or explicitly marked N/A with reason in the PR.
+4. **No self-mocks** — the unit under test is not mocked; only true external boundaries are faked.
+5. **Gates green** — full test suite, lint, and typecheck pass (project scripts / CI).
+6. **Manual mutation** — one intentional break of the critical path still fails a test.
+
+## Reject "done" if
+
+- Only status-code asserts
+- Snapshot is the sole assertion
+- `.only` / `.skip` without ticket link
+- Happy path only on money, auth, or irreversible actions
+
+## Quick check (30s)
+
+- [ ] Test file changed with source change (or override label + reason)
+- [ ] Mutation note in PR or commit message
+- [ ] Checklist N/A list present when skipping domains

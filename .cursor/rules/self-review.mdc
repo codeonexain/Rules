@@ -1,0 +1,32 @@
+---
+description: Before finishing, abuse paths, tests, and sibling surfaces
+alwaysApply: true
+---
+
+# Self-review (before claiming done)
+
+List explicitly:
+
+1. **Five abuse/break paths** most likely for this change.
+2. **The test** that covers each (file + name). If none, write it or mark gap.
+3. **Sibling surfaces** — search the repo for the same thing elsewhere:
+   - other routes / verbs / roles
+   - other payment methods / platforms
+   - other update paths that bypass the new check
+4. For each sibling: checked / not checked / N/A with reason.
+
+## Forbidden claims
+
+- Do not say "all paths covered" without a repo search (rg / codebase search).
+- Do not equate "happy path green" with "safe".
+
+## Output shape (paste into PR or chat)
+
+```
+Abuse paths:
+1. … → test: …
+2. …
+Siblings searched: <query> → <files>
+Checked: …
+Gaps: …
+```

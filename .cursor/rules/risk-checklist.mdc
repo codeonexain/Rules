@@ -1,0 +1,48 @@
+---
+description: Edge-case risk checklist adapted per PROJECT_MAP applicability
+alwaysApply: true
+---
+
+# Risk checklist
+
+Read `tests/PROJECT_MAP.md` first. **Skip domains marked N/A; say so.** Apply every item that fits.
+
+## A. Input
+
+Missing/null/empty/whitespace, wrong type, extra fields, 10k+ strings, unicode/emoji/RTL/null bytes, trim/case. Numbers: 0, -1, float noise, NaN, Infinity, max safe, overflow. Dates: TZ/DST/leap/invalid/sec vs ms. IDs: missing, other user, deleted. Pagination extremes. Injection (SQL/NoSQL/cmd/template/HTML/path/header/CSV/ReDoS). Files: type spoof, empty, huge, zip bomb, unsafe names.
+
+## B. Auth
+
+No/malformed/expired/tampered/banned/wrong-env/replayed token. Role matrix: every role × forbidden action → 401/403. IDOR: B cannot read/edit/delete A's resources; no data leak. Exact response keys; no secrets. Hostile client fields (price, role, status, owner) ignored/rejected. Rate limit, lockout, reset abuse, enumeration. Logout/password-change session revoke; CSRF/CORS if cookies.
+
+## C. Money / quotas
+
+Server recomputes amounts; client underpay rejected. One payment → one order; idempotency key reuse creates nothing. Failure after charge → refund or recoverable state. Cancel/refund/dispute/webhook replay reverse once per method. Rounding/tax/discount edge cases. Webhook sig/dupe/order/unknown/late. Wallet refs unique. Quotas: exact limit, +1, parallel at limit.
+
+## D. State machines
+
+Table: (state, action, actor). Illegal rejected; terminal stays. No skip via generic update. Cancel/retry/resume each stage. Timeouts/expiry/double/late jobs.
+
+## E. Concurrency
+
+Same request 2–10×; exactly one wins. Two users, one resource. Idempotency. RMW / double submit / job+request same row. Real DB + transactions.
+
+## F. Data / migrations
+
+From empty + from prior release. Dedupe before unique. Soft-delete respected. Paginated lists, max page size, indexes. Old clients clear success or clear error.
+
+## G. Externals
+
+Timeout/4xx/5xx/malformed/empty/slow/429/down → clear error, no half-write, no leak. Stale responses cannot overwrite newer state. Bounded idempotent retries. Sockets: auth, room isolation, no cross-user data.
+
+## H. Frontend
+
+Loading/empty/error/offline/success. Double-submit once. No refetch loops. Forms + a11y smoke. Contract vs real schema. No secrets in localStorage/logs.
+
+## I. Security
+
+No secrets in code/logs/errors. Safe redirects, SSRF on user URLs. Export/erase, PII redaction. High-severity audit clean.
+
+## J. Limits
+
+Body size, hot-endpoint budgets, N+1 query counts, large input memory, ~100 parallel behaviour.

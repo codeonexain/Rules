@@ -1,0 +1,73 @@
+# Copy to .github/workflows/ci.yml in a product repo and fill stack-specific steps.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/app_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup runtime
+        run: echo "replace with setup-node / setup-python / etc."
+
+      - name: Install
+        run: echo "replace with npm ci / poetry install / etc."
+
+      - name: Typecheck
+        run: echo "replace with tsc --noEmit / mypy / etc."
+
+      - name: Lint
+        run: echo "replace with eslint / ruff / etc."
+
+      - name: Test quality guards
+        run: |
+          node scripts/guard-test-quality.mjs
+          ALLOW_NO_TEST_REASON="${{ github.event.pull_request.labels.*.name }}" node scripts/guard-tests-changed.mjs origin/${{ github.base_ref || 'main' }} || node scripts/guard-tests-changed.mjs
+
+      - name: Migrate from empty
+        run: echo "replace with migrate up"
+
+      - name: Tests (shuffled, run 1)
+        run: echo "replace with vitest --shard / pytest -n / go test -shuffle=on"
+
+      - name: Tests (shuffled, run 2 — flake catch)
+        run: echo "replace with same command again"
+
+      - name: Coverage thresholds
+        run: echo "replace — fail if <80% overall; <90% on money/auth/orders paths"
+
+      - name: Dependency audit (high)
+        run: echo "replace with npm audit --audit-level=high / pip-audit / etc."
+
+      - name: Mutation (changed files on PR)
+        if: github.event_name == 'pull_request'
+        run: echo "replace with stryker / mutmut / PIT on money auth orders; min score = current-5"
+
+  mutation-nightly:
+    if: github.event_name == 'schedule' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Full mutation
+        run: echo "replace with full mutation suite; ratchet score upward"

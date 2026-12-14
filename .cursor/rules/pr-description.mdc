@@ -1,0 +1,39 @@
+---
+description: Required PR description sections for risk and test proof
+globs: "**/*"
+alwaysApply: false
+---
+
+# PR description template
+
+Use this structure (adapt headings if the host requires):
+
+## Risk areas touched
+
+Money / auth / PII / state machine / irreversible / migrations / none — list which and why.
+
+## Test plan
+
+- Real test file paths and what each proves
+- How to run: `…`
+- Shuffled / DB service notes if relevant
+
+## Bug reproduction (for each fix)
+
+1. Steps on old behaviour
+2. Expected vs actual
+3. Regression test path
+
+## Migrations
+
+- Apply from empty: yes/no/N/A
+- Apply from prior release snapshot: yes/no/N/A
+- Rollback / re-run safety
+
+## Mutation check
+
+What line was broken, which test failed, restored after.
+
+## Known gaps
+
+What checklist items were skipped and why (must match PROJECT_MAP).

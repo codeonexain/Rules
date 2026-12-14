@@ -1,0 +1,14 @@
+{
+  "name": "cursor-production-grade-tests-kit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "guard:test-quality": "node scripts/guard-test-quality.mjs",
+    "guard:tests-changed": "node scripts/guard-tests-changed.mjs",
+    "test": "node --test tests/meta",
+    "test:shuffle": "node --test --test-concurrency=1 tests/meta && node --test tests/meta"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
