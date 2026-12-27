@@ -17,6 +17,16 @@ npm test
 npm run guard:test-quality
 ```
 
+## Sell on Agensi
+
+The pack lives in `marketplace/production-grade-tests/`. The build adds the guards, helpers and rules from this repo, checks the package, and writes ZIPs to `dist/`. Listing copy is in `marketplace/LISTING.md`.
+
+```bash
+npm run package:agensi
+```
+
+Tests need Node.js 22.18 or newer, because they import the TypeScript helpers directly.
+
 ## Memory / skill
 
 - Personal skill: `~/.cursor/skills/production-grade-tests/SKILL.md`

@@ -32,8 +32,12 @@ export function assertLedgerMatchesOrder(opts: {
   if (opts.orderState === "paid" && net !== opts.orderTotalCents) {
     throw new Error(`paid order net ${net} != total ${opts.orderTotalCents}`);
   }
-  if (opts.orderState === "refunded" && net !== 0) {
-    throw new Error(`refunded order net ${net} != 0`);
+  if (opts.orderState === "refunded") {
+    if (net !== 0) throw new Error(`refunded order net ${net} != 0`);
+    const types = opts.rows.filter((r) => r.orderId === opts.orderId).map((r) => r.type);
+    if (!types.includes("charge") || !types.includes("refund")) {
+      throw new Error("refunded order needs both a charge and a refund row");
+    }
   }
   if (
     opts.orderState === "partial_refund" &&

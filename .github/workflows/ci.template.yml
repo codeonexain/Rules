@@ -1,13 +1,17 @@
-# Copy to .github/workflows/ci.yml in a product repo and fill stack-specific steps.
+# Copy to .github/workflows/ci.yml and replace every TODO step.
+# TODO steps fail on purpose, so an unfinished gate can never look green.
 name: ci
 
 on:
   pull_request:
   push:
     branches: [main, master]
+  schedule:
+    - cron: "0 3 * * *"
 
 jobs:
   quality:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -29,45 +33,50 @@ jobs:
           fetch-depth: 0
 
       - name: Setup runtime
-        run: echo "replace with setup-node / setup-python / etc."
+        run: echo "TODO setup-node / setup-python / etc." && exit 1
 
       - name: Install
-        run: echo "replace with npm ci / poetry install / etc."
+        run: echo "TODO npm ci / poetry install / etc." && exit 1
 
       - name: Typecheck
-        run: echo "replace with tsc --noEmit / mypy / etc."
+        run: echo "TODO tsc --noEmit / mypy / etc." && exit 1
 
       - name: Lint
-        run: echo "replace with eslint / ruff / etc."
+        run: echo "TODO eslint / ruff / etc." && exit 1
 
-      - name: Test quality guards
-        run: |
-          node scripts/guard-test-quality.mjs
-          ALLOW_NO_TEST_REASON="${{ github.event.pull_request.labels.*.name }}" node scripts/guard-tests-changed.mjs origin/${{ github.base_ref || 'main' }} || node scripts/guard-tests-changed.mjs
+      - name: Test quality guard
+        run: node scripts/guard-test-quality.mjs
+
+      # Override: add the label "no-test-needed" and explain why in the PR.
+      - name: Tests changed with source
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'no-test-needed')
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/guard-tests-changed.mjs "origin/$BASE_REF"
 
       - name: Migrate from empty
-        run: echo "replace with migrate up"
+        run: echo "TODO migrate up" && exit 1
 
       - name: Tests (shuffled, run 1)
-        run: echo "replace with vitest --shard / pytest -n / go test -shuffle=on"
+        run: echo "TODO vitest run --sequence.shuffle / pytest -p random_order --random-order / go test -shuffle=on ./..." && exit 1
 
       - name: Tests (shuffled, run 2 — flake catch)
-        run: echo "replace with same command again"
+        run: echo "TODO same command again" && exit 1
 
       - name: Coverage thresholds
-        run: echo "replace — fail if <80% overall; <90% on money/auth/orders paths"
+        run: echo "TODO fail if <80% overall; <90% on money/auth/orders paths" && exit 1
 
       - name: Dependency audit (high)
-        run: echo "replace with npm audit --audit-level=high / pip-audit / etc."
+        run: echo "TODO npm audit --audit-level=high / pip-audit / etc." && exit 1
 
       - name: Mutation (changed files on PR)
         if: github.event_name == 'pull_request'
-        run: echo "replace with stryker / mutmut / PIT on money auth orders; min score = current-5"
+        run: echo "TODO stryker / mutmut / PIT on money auth orders; min score = current-5" && exit 1
 
   mutation-nightly:
-    if: github.event_name == 'schedule' || github.ref == 'refs/heads/main'
+    if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Full mutation
-        run: echo "replace with full mutation suite; ratchet score upward"
+        run: echo "TODO full mutation suite; ratchet score upward" && exit 1

@@ -1,30 +1,32 @@
 /**
- * Permission matrix sketch — wire `call` to your HTTP/RPC test client.
+ * Runs one endpoint as every role and reports every wrong answer at once.
  *
- * Example:
- *   describeAuthMatrix({
+ *   await assertAuthMatrix({
  *     name: "DELETE /orders/:id",
- *     roles: ["anon", "user", "admin"],
- *     ownerRule: "owner-or-admin",
- *     expect: { anon: 401, user: 403, owner: 204, admin: 204 },
- *     call: (as) => as.delete(`/orders/${orderId}`),
- *   })
+ *     expect: { anon: 401, otherUser: 403, owner: 204, admin: 204 },
+ *     call: async (role) => clientFor(role).delete(`/orders/${await freshOrder()}`),
+ *   });
+ *
+ * Create a fresh resource inside `call`: a delete that works for one role must
+ * not turn the next role's answer into a 404.
  */
-
-export type RoleExpectation = number | { status: number; bodyKeys?: string[] };
-
 export type AuthMatrixCase = {
   name: string;
-  roles: string[];
-  ownerRule: string;
-  expect: Record<string, RoleExpectation>;
-  call: (role: string) => Promise<{ status: number; body?: unknown }>;
+  expect: Record<string, number>;
+  call: (role: string) => Promise<{ status: number }>;
 };
 
-/** Document-only helper: generate case table for humans / codegen. */
-export function matrixRows(c: AuthMatrixCase): { role: string; expected: RoleExpectation }[] {
-  return c.roles.map((role) => ({
-    role,
-    expected: c.expect[role] ?? { status: 403 },
-  }));
+export async function assertAuthMatrix(c: AuthMatrixCase): Promise<void> {
+  const roles = Object.keys(c.expect);
+  if (!roles.some((r) => c.expect[r] === 401 || c.expect[r] === 403 || c.expect[r] === 404)) {
+    throw new Error(`${c.name}: the matrix has no denied role, so it proves nothing`);
+  }
+  const wrong: string[] = [];
+  for (const role of roles) {
+    const { status } = await c.call(role);
+    if (status !== c.expect[role]) {
+      wrong.push(`${role}: expected ${c.expect[role]}, got ${status}`);
+    }
+  }
+  if (wrong.length) throw new Error(`${c.name}\n  ${wrong.join("\n  ")}`);
 }

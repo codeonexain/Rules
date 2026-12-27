@@ -12,8 +12,16 @@ export async function raceN<T>(
   return Promise.allSettled(Array.from({ length: n }, (_, i) => fn(i)));
 }
 
-export function countFulfilled<T>(
+/**
+ * Asserts one winner. HTTP clients resolve on 409 as well as 200, so say what
+ * winning means: assertOneWinner(results, (res) => res.status === 201).
+ */
+export function assertOneWinner<T>(
   results: PromiseSettledResult<T>[],
-): number {
-  return results.filter((r) => r.status === "fulfilled").length;
+  won: (value: T) => boolean,
+): void {
+  const winners = results.filter((r) => r.status === "fulfilled" && won(r.value)).length;
+  if (winners !== 1) {
+    throw new Error(`expected exactly 1 winner of ${results.length}, got ${winners}`);
+  }
 }
