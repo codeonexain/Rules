@@ -48,6 +48,23 @@ describe("Agensi packager", () => {
     }
   });
 
+  it("ships a top-level SKILL.md that points to every skill", () => {
+    const res = packageAgensi({ outDir: out });
+    const root = unzip(fs.readFileSync(path.join(out, `${PACK_NAME}.zip`))).get("SKILL.md");
+    assert.ok(root, "SKILL.md is missing at the top of the pack");
+    for (const name of res.skills) assert.ok(root.includes(`skills/${name}/SKILL.md`), name);
+  });
+
+  it("checks the top-level SKILL.md against the pack name and shipped skills", () => {
+    const root = (name, body) => [{
+      name: "SKILL.md",
+      data: `---\nname: ${name}\ndescription: Does a thing.\n---\n${body}\n`,
+    }];
+    assert.deepEqual(validatePack([...root(PACK_NAME, "`skills/demo/SKILL.md`"), ...skill("Hello")]), []);
+    assert.match(validatePack(root("other", "x")).join(), /name must match/);
+    assert.match(validatePack(root(PACK_NAME, "`skills/nope/SKILL.md`")).join(), /missing skills\/nope\/SKILL\.md/);
+  });
+
   const skill = (body, name = "demo") => [{
     name: "skills/demo/SKILL.md",
     data: `---\nname: ${name}\ndescription: Does a thing.\n---\n${body}\n`,

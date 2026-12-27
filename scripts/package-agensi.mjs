@@ -161,12 +161,14 @@ export function validatePack(entries) {
     const dir = path.posix.dirname(name);
     const front = data.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? "";
     const field = (key) => front.match(new RegExp(`^${key}: (.+)$`, "m"))?.[1] ?? "";
-    if (field("name") !== path.posix.basename(dir)) problems.push(`${name}: name must match its folder`);
+    // The top-level SKILL.md sits in the pack folder, which entry paths leave out.
+    const folder = dir === "." ? PACK_NAME : path.posix.basename(dir);
+    if (field("name") !== folder) problems.push(`${name}: name must match its folder`);
     const description = field("description");
     if (!description || description.length > 1024) problems.push(`${name}: description missing or too long`);
     if (/: /.test(description)) problems.push(`${name}: description needs YAML quoting`);
-    for (const [, ref] of data.matchAll(/((?:scripts|references|assets)\/[\w./-]*\w)/g)) {
-      const target = `${dir}/${ref}`;
+    for (const [, ref] of data.matchAll(/((?:skills|scripts|references|assets)\/[\w./-]*\w)/g)) {
+      const target = path.posix.join(dir, ref);
       if (!names.has(target) && ![...names].some((n) => n.startsWith(`${target}/`))) {
         problems.push(`${name}: refers to missing ${ref}`);
       }

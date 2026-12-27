@@ -20,7 +20,7 @@ Five skills that make your AI agent write tests that catch real bugs, then prove
 - Lists your HTTP routes and shows which ones no test mentions
 - Ranks the missing tests by the damage a bug there would cause
 - Writes edge-case tests for payments, permissions, state changes, races, webhooks and migrations
-- Breaks important lines one at a time, runs your tests, restores the code, and shows which bugs would have slipped through
+- Breaks important lines one at a time, runs your tests, restores the code, and shows which bugs slip through
 - Adds CI checks that reject focused tests, unexplained skips and assertions that cannot fail
 - Reviews a change before you open a pull request and writes the description with evidence
 
